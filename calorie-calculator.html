@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calorie Calculator — Daily Calorie Needs</title>
+<meta name="description" content="Free calorie calculator: estimate your daily calorie needs to maintain, lose or gain weight using the Mifflin-St Jeor equation and your activity level.">
+<link rel="canonical" href="https://free-online-calculators.vercel.app/calorie-calculator">
+<meta property="og:title" content="Calorie Calculator — Daily Calorie Needs">
+<meta property="og:description" content="Free calorie calculator: estimate your daily calorie needs to maintain, lose or gain weight using the Mifflin-St Jeor equation and your activity level.">
+<meta property="og:url" content="https://free-online-calculators.vercel.app/calorie-calculator">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#fcfcf2;color:#222;line-height:1.6}
+a{color:#1a5f8c;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{background:#1a5f8c;color:#fff;position:sticky;top:0;z-index:50}
+.header-in{display:flex;align-items:center;gap:18px;padding:10px 0}
+.logo{font-size:24px;font-weight:bold;color:#fff}
+.logo span{color:#9fd3f5}
+nav.main{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.main>a,nav.main .dd>button{color:#fff;background:none;border:0;font-size:15px;padding:8px 10px;cursor:pointer;font-family:inherit}
+nav.main>a:hover,nav.main .dd>button:hover{background:#005e8e;text-decoration:none}
+.dd{position:relative}
+.dd>button::after{content:" \25BE";font-size:11px}
+.dd-menu{display:none;position:absolute;top:100%;left:0;background:#fff;min-width:240px;box-shadow:0 8px 20px rgba(0,0,0,.18);border-top:3px solid #0492de;z-index:60}
+.dd:hover .dd-menu{display:block}
+.dd-menu a{display:block;padding:10px 14px;color:#1a5f8c;font-size:14px;border-bottom:1px solid #eef3f7}
+.dd-menu a:hover{background:#eef6fc;text-decoration:none}
+.burger{display:none;margin-left:auto;background:none;border:1px solid #9fd3f5;color:#fff;font-size:20px;padding:4px 12px;cursor:pointer;border-radius:4px}
+.mobile-nav{display:none;background:#005e8e;padding:8px 16px}
+.mobile-nav a{display:block;color:#fff;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.15);font-size:15px}
+.mobile-nav .cat{color:#9fd3f5;font-weight:bold;margin-top:10px;border-bottom:0}
+@media(max-width:900px){nav.main{display:none}.burger{display:block}.mobile-nav.open{display:block}}
+.hero{background:linear-gradient(180deg,#e8f4fb,#fcfcf2);padding:26px 0 10px;text-align:center}
+h1{font-size:32px;color:#1a5f8c;margin-bottom:6px}
+.hero p{max-width:700px;margin:0 auto 16px;color:#444}
+.calc-box{background:#fff;border:1px solid #cfe3f0;border-radius:10px;max-width:420px;margin:0 auto 22px;padding:16px;box-shadow:0 4px 14px rgba(26,95,140,.12)}
+.calc-display{background:#f4f9fd;border:1px solid #cfe3f0;border-radius:6px;font-size:28px;text-align:right;padding:12px;min-height:60px;word-break:break-all}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.keys button{font-size:19px;padding:13px 0;border:1px solid #cfe3f0;background:#fff;border-radius:6px;cursor:pointer}
+.keys button:hover{background:#eef6fc}
+.keys button.op{background:#e8f4fb;color:#1a5f8c;font-weight:bold}
+.keys button.eq{background:#1a5f8c;color:#fff;font-weight:bold}
+.keys button.clr{background:#fdecec;color:#a60d27;font-weight:bold}
+
+.calc-box{max-width:480px}
+.calc-expr{font-size:14px;color:#5b7d94;text-align:right;min-height:20px;word-break:break-all}
+.keys5{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}
+.keys5 button{font-size:16px;padding:11px 0;border:1px solid #cfe3f0;background:#fff;border-radius:6px;cursor:pointer}
+.keys5 button:hover{background:#eef6fc}
+.keys5 button.op{background:#e8f4fb;color:#1a5f8c;font-weight:bold}
+.keys5 button.fn{background:#f4f9fd;color:#005e8e;font-size:14px}
+.keys5 button.eq{background:#1a5f8c;color:#fff;font-weight:bold}
+.keys5 button.clr{background:#fdecec;color:#a60d27;font-weight:bold}
+.keys5 button.mem{background:#fff7e0;color:#8a6d00;font-size:13px;font-weight:bold}
+.hist{max-width:480px;margin:0 auto 22px;background:#fff;border:1px solid #dbe9f3;border-radius:8px;padding:10px 14px;font-size:14px;display:none}
+.hist b{color:#1a5f8c}
+.hist div{padding:3px 0;border-bottom:1px solid #eef3f7;color:#444}
+
+section.block{padding:22px 0}
+h2{font-size:24px;color:#1a5f8c;margin:18px 0 10px}
+h3{font-size:18px;color:#005e8e;margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:10px 0 6px}
+.card{background:#fff;border:1px solid #dbe9f3;border-radius:8px;padding:16px;display:block;color:#222}
+.card:hover{border-color:#0492de;text-decoration:none;box-shadow:0 4px 12px rgba(26,95,140,.10)}
+.card b{color:#1a5f8c;font-size:17px}
+.card p{font-size:14px;color:#555;margin-top:4px}
+.tool-box{background:#fff;border:1px solid #cfe3f0;border-radius:10px;padding:20px;max-width:640px;margin:14px auto;box-shadow:0 4px 14px rgba(26,95,140,.10)}
+.tool-box label{display:block;font-size:14px;font-weight:bold;color:#005e8e;margin:12px 0 4px}
+.tool-box input,.tool-box select{width:100%;padding:10px;border:1px solid #b9d4e6;border-radius:6px;font-size:16px}
+.tool-box .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{display:inline-block;background:#1a5f8c;color:#fff;border:0;padding:12px 26px;font-size:16px;border-radius:6px;cursor:pointer;margin-top:16px}
+.btn:hover{background:#005e8e}
+.result{background:#eef6fc;border:1px solid #b9d4e6;border-radius:8px;padding:14px;margin-top:16px;font-size:16px;display:none}
+.result b{color:#1a5f8c}
+.content{max-width:800px;margin:0 auto}
+.content p{margin:8px 0}
+.formula{background:#fff;border:1px dashed #0492de;border-radius:8px;padding:12px 16px;margin:10px 0;font-family:Georgia,serif}
+table.ex{border-collapse:collapse;width:100%;margin:10px 0;background:#fff}
+table.ex th,table.ex td{border:1px solid #dbe9f3;padding:8px 10px;font-size:14px;text-align:left}
+table.ex th{background:#e8f4fb;color:#1a5f8c}
+details{background:#fff;border:1px solid #dbe9f3;border-radius:8px;padding:12px 16px;margin:8px 0}
+details summary{font-weight:bold;color:#1a5f8c;cursor:pointer}
+footer{background:#1a5f8c;color:#dceefb;margin-top:30px;padding:26px 0}
+footer a{color:#fff}
+.foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.foot-grid h4{color:#fff;margin-bottom:8px}
+.foot-grid a{display:block;font-size:14px;padding:3px 0}
+.copy{text-align:center;font-size:13px;margin-top:18px;color:#b9d4e6}
+.crumbs{font-size:13px;color:#666;margin:12px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap header-in">
+<a class="logo" href="/"><img src="/logo-icon.png" alt="CalcFree logo" width="34" height="34" style="vertical-align:middle;border-radius:6px;margin-right:8px">Calc<span>Free</span></a>
+<nav class="main"><a href="/">Home</a><div class="dd"><button type="button">Finance</button><div class="dd-menu"><a href="/emi-calculator">EMI Calculator</a><a href="/loan-calculator">Loan Calculator</a><a href="/compound-interest-calculator">Compound Interest Calculator</a><a href="/simple-interest-calculator">Simple Interest Calculator</a><a href="/discount-calculator">Discount Calculator</a></div></div><div class="dd"><button type="button">Health</button><div class="dd-menu"><a href="/bmi-calculator">BMI Calculator</a><a href="/calorie-calculator">Calorie Calculator</a><a href="/bmr-calculator">BMR Calculator</a></div></div><div class="dd"><button type="button">Education</button><div class="dd-menu"><a href="/gpa-calculator">GPA Calculator</a><a href="/cgpa-calculator">CGPA Calculator</a><a href="/cgpa-to-percentage-calculator">CGPA to Percentage Calculator</a><a href="/attendance-calculator">Attendance Calculator</a><a href="/marks-percentage-calculator">Marks Percentage Calculator</a></div></div><div class="dd"><button type="button">Date & Time</button><div class="dd-menu"><a href="/age-calculator">Age Calculator</a><a href="/date-difference-calculator">Date Difference Calculator</a><a href="/hours-calculator">Hours Calculator</a></div></div><div class="dd"><button type="button">Math</button><div class="dd-menu"><a href="/percentage-calculator">Percentage Calculator</a><a href="/percentage-increase-calculator">Percentage Increase Calculator</a></div></div><a href="/about">About</a><a href="/contact">Contact</a></nav>
+<button class="burger" onclick="document.getElementById('mnav').classList.toggle('open')">&#9776;</button>
+</div><div class="mobile-nav" id="mnav"><a href="/">Home</a><a class="cat">Finance</a><a href="/emi-calculator">EMI Calculator</a><a href="/loan-calculator">Loan Calculator</a><a href="/compound-interest-calculator">Compound Interest Calculator</a><a href="/simple-interest-calculator">Simple Interest Calculator</a><a href="/discount-calculator">Discount Calculator</a><a class="cat">Health</a><a href="/bmi-calculator">BMI Calculator</a><a href="/calorie-calculator">Calorie Calculator</a><a href="/bmr-calculator">BMR Calculator</a><a class="cat">Education</a><a href="/gpa-calculator">GPA Calculator</a><a href="/cgpa-calculator">CGPA Calculator</a><a href="/cgpa-to-percentage-calculator">CGPA to Percentage Calculator</a><a href="/attendance-calculator">Attendance Calculator</a><a href="/marks-percentage-calculator">Marks Percentage Calculator</a><a class="cat">Date & Time</a><a href="/age-calculator">Age Calculator</a><a href="/date-difference-calculator">Date Difference Calculator</a><a href="/hours-calculator">Hours Calculator</a><a class="cat">Math</a><a href="/percentage-calculator">Percentage Calculator</a><a href="/percentage-increase-calculator">Percentage Increase Calculator</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy-policy">Privacy Policy</a></div></header>
+
+<div class="wrap"><p class="crumbs"><a href="/">Home</a> &rsaquo; Health &rsaquo; Calorie Calculator</p></div>
+<div class="wrap"><div class="content">
+<h1>Calorie Calculator</h1>
+<p>This calorie calculator estimates how many calories you need each day to maintain your weight, based on your age, sex, height, weight and activity level. It also shows targets for slow weight loss and weight gain. These are estimates — real needs vary from person to person.</p>
+<div class="tool-box">
+<div class="row"><div><label for="age">Age (years)</label><input type="number" id="age" placeholder="e.g. 30"></div>
+<div><label for="sex">Sex</label><select id="sex"><option value="m">Male</option><option value="f">Female</option></select></div></div>
+<div class="row"><div><label for="w">Weight (kg)</label><input type="number" id="w" placeholder="e.g. 70"></div>
+<div><label for="h">Height (cm)</label><input type="number" id="h" placeholder="e.g. 175"></div></div>
+<label for="act">Activity Level</label><select id="act">
+<option value="1.2">Sedentary (little or no exercise)</option>
+<option value="1.375">Lightly active (1–3 days/week)</option>
+<option value="1.55" selected>Moderately active (3–5 days/week)</option>
+<option value="1.725">Very active (6–7 days/week)</option>
+<option value="1.9">Extra active (hard exercise / physical job)</option></select>
+<button class="btn" onclick="calcCal()">Calculate Calories</button>
+<div class="result" id="res"></div></div>
+<h2>Formula</h2><div class="formula">BMR (Mifflin-St Jeor): men = 10×weight + 6.25×height − 5×age + 5; women = 10×weight + 6.25×height − 5×age − 161. Daily calories = BMR × activity factor (1.2 to 1.9).</div>
+<h2>Examples</h2><table class="ex"><tr><th>Input</th><th>Result</th></tr><tr><td>Man, 30y, 70 kg, 175 cm, moderate activity</td><td>≈ 2,590 kcal/day to maintain</td></tr><tr><td>Woman, 25y, 60 kg, 165 cm, light activity</td><td>≈ 1,840 kcal/day to maintain</td></tr></table>
+<h2>Frequently Asked Questions</h2><details><summary>How accurate is this estimate?</summary><p>The Mifflin-St Jeor equation is one of the most accurate general formulas, but individual metabolism varies. Use the result as a starting point and adjust based on real progress over 2–3 weeks.</p></details><details><summary>How many calories should I cut to lose weight?</summary><p>A deficit of about 500 kcal/day gives roughly 0.5 kg loss per week. Avoid going below 1,200 kcal/day (women) or 1,500 kcal/day (men) without medical advice.</p></details><details><summary>What is the difference between BMR and TDEE?</summary><p>BMR is what your body burns at complete rest. TDEE adds your daily activity — it is the number this calculator shows as 'maintain weight'. See our BMR Calculator for the rest-only figure.</p></details>
+<h2>More Health Calculators</h2><div class="grid"><a class="card" href="/bmi-calculator"><b>BMI Calculator</b><p>Body Mass Index from height and weight.</p></a><a class="card" href="/bmr-calculator"><b>BMR Calculator</b><p>Basal Metabolic Rate — calories your body burns at rest.</p></a></div>
+</div></div>
+<script>
+function calcCal(){
+  var age=parseFloat(document.getElementById('age').value), w=parseFloat(document.getElementById('w').value), h=parseFloat(document.getElementById('h').value);
+  var sex=document.getElementById('sex').value, act=parseFloat(document.getElementById('act').value);
+  var res=document.getElementById('res'); res.style.display='block';
+  if(isNaN(age)||isNaN(w)||isNaN(h)){res.innerHTML='Please fill in age, weight and height.';return;}
+  var bmr = sex=='m' ? (10*w + 6.25*h - 5*age + 5) : (10*w + 6.25*h - 5*age - 161);
+  var tdee=bmr*act;
+  var f=function(x){return Math.round(x).toLocaleString();};
+  res.innerHTML='Maintain weight: <b>'+f(tdee)+' kcal/day</b><br>Mild weight loss (0.25 kg/week): <b>'+f(tdee-250)+' kcal/day</b><br>Weight loss (0.5 kg/week): <b>'+f(tdee-500)+' kcal/day</b><br>Mild weight gain (0.25 kg/week): <b>'+f(tdee+250)+' kcal/day</b>';
+}</script>
+<footer><div class="wrap"><div class="foot-grid"><div><h4>Finance</h4><a href="/emi-calculator">EMI Calculator</a><a href="/loan-calculator">Loan Calculator</a><a href="/compound-interest-calculator">Compound Interest Calculator</a><a href="/simple-interest-calculator">Simple Interest Calculator</a><a href="/discount-calculator">Discount Calculator</a></div><div><h4>Health</h4><a href="/bmi-calculator">BMI Calculator</a><a href="/calorie-calculator">Calorie Calculator</a><a href="/bmr-calculator">BMR Calculator</a></div><div><h4>Education</h4><a href="/gpa-calculator">GPA Calculator</a><a href="/cgpa-calculator">CGPA Calculator</a><a href="/cgpa-to-percentage-calculator">CGPA to Percentage Calculator</a><a href="/attendance-calculator">Attendance Calculator</a><a href="/marks-percentage-calculator">Marks Percentage Calculator</a></div><div><h4>Date & Time</h4><a href="/age-calculator">Age Calculator</a><a href="/date-difference-calculator">Date Difference Calculator</a><a href="/hours-calculator">Hours Calculator</a></div><div><h4>Math</h4><a href="/percentage-calculator">Percentage Calculator</a><a href="/percentage-increase-calculator">Percentage Increase Calculator</a></div>
+<div><h4>Site</h4><a href="/about">About Us</a><a href="/contact">Contact</a><a href="/privacy-policy">Privacy Policy</a></div>
+</div><p class="copy">&copy; 2026 CalcFree — Free Online Calculators. All calculators are free and run in your browser. Results are estimates for general information, not professional advice.</p></div></footer>
+</body></html>
